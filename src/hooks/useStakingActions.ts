@@ -1,4 +1,4 @@
-import { useWriteContract } from "wagmi";
+import { useWriteContract } from 'wagmi';
 import {
   STAKING_CONTRACT_ADDRESS,
   STAKING_CONTRACT_ABI,
@@ -10,12 +10,12 @@ export function useStakingActions() {
   const { writeContract, isPending, error } = useWriteContract();
 
   const approve = {
-    write: (amount: bigint) => {
-      writeContract({
-        address: STAKING_TOKEN_ADDRESS,
+    write: async (amount: bigint) => {
+      return writeContract({
+        address: STAKING_TOKEN_ADDRESS as `0x${string}`,
         abi: STAKING_TOKEN_ABI,
-        functionName: "approve",
-        args: [STAKING_CONTRACT_ADDRESS, amount],
+        functionName: 'approve',
+        args: [STAKING_CONTRACT_ADDRESS as `0x${string}`, amount]
       });
     },
     isPending,
@@ -23,12 +23,12 @@ export function useStakingActions() {
   };
 
   const stake = {
-    write: (amount: bigint) => {
-      writeContract({
-        address: STAKING_CONTRACT_ADDRESS,
+    write: async (amount: bigint) => {
+      return writeContract({
+        address: STAKING_CONTRACT_ADDRESS as `0x${string}`,
         abi: STAKING_CONTRACT_ABI,
-        functionName: "stake",
-        args: [amount],
+        functionName: 'stake',
+        args: [amount]
       });
     },
     isPending,
@@ -36,12 +36,12 @@ export function useStakingActions() {
   };
 
   const withdraw = {
-    write: (amount: bigint) => {
-      writeContract({
-        address: STAKING_CONTRACT_ADDRESS,
+    write: async (amount: bigint) => {
+      return writeContract({
+        address: STAKING_CONTRACT_ADDRESS as `0x${string}`,
         abi: STAKING_CONTRACT_ABI,
-        functionName: "withdraw",
-        args: [amount],
+        functionName: 'withdraw',
+        args: [amount]
       });
     },
     isPending,
@@ -49,12 +49,12 @@ export function useStakingActions() {
   };
 
   const claimRewards = {
-    write: () => {
-      writeContract({
-        address: STAKING_CONTRACT_ADDRESS,
+    write: async () => {
+      return writeContract({
+        address: STAKING_CONTRACT_ADDRESS as `0x${string}`,
         abi: STAKING_CONTRACT_ABI,
-        functionName: "claimRewards",
-        args: [],
+        functionName: 'claimRewards',
+        args: []
       });
     },
     isPending,
@@ -62,17 +62,25 @@ export function useStakingActions() {
   };
 
   const emergencyWithdraw = {
-    write: () => {
-      writeContract({
-        address: STAKING_CONTRACT_ADDRESS,
+    write: async () => {
+      return writeContract({
+        address: STAKING_CONTRACT_ADDRESS as `0x${string}`,
         abi: STAKING_CONTRACT_ABI,
-        functionName: "emergencyWithdraw",
-        args: [],
+        functionName: 'emergencyWithdraw',
+        args: []
       });
     },
     isPending,
     error,
   };
 
-  return { approve, stake, withdraw, claimRewards, emergencyWithdraw, isPending, error };
+  return { 
+    approve, 
+    stake, 
+    withdraw, 
+    claimRewards, 
+    emergencyWithdraw, 
+    isPending, 
+    error
+  };
 }

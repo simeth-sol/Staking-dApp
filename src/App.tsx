@@ -1,36 +1,28 @@
-import { useAccount } from "wagmi";
 import Layout from "./components/Layout/index";
 import StakeForm from "./components/StakeForm/index";
 import WithdrawForm from "./components/WithdrawForm/index";
 import StatsDisplay from "./components/StatsDisplay/index";
 import UserInfo from "./components/UserInfo/index";
-import { shortenAddress } from "./lib/utils";
+import MinTimeLockInfo from "./components/MinTimeLockInfo/index";
+import { useAccount } from 'wagmi';
 import { useProtocolStats } from "./hooks/useProtocolStats";
 import { useUserStakingData } from "./hooks/useUserStakingData";
 import { useStakingActions } from "./hooks/useStakingActions";
+import { useStakingEvents } from "./hooks/useStakingEvents";
 
 function App() {
-  const { address, isConnected } = useAccount();
+  const { address } = useAccount();
 
-  const { totalStaked, rewardRate, apr } = useProtocolStats();
-  const { stakes, pendingRewards, unlockTime } = useUserStakingData(
-    address as `0x${string}`
-  );
+  const { totalStaked, rewardRate, minLockDuration, apr } = useProtocolStats();
+  const { stakes, pendingRewards, unlockTime, stakeTimestamp, refetch } = useUserStakingData(address);
 
-  const { stake, withdraw, claimRewards, emergencyWithdraw } =
-    useStakingActions();
+  const { stake, withdraw, claimRewards, emergencyWithdraw } = useStakingActions();
+
+  useStakingEvents({ userAddress: address || undefined, onAnyEvent: () => refetch() });
 
   return (
     <Layout>
-      <div className="flex flex-col gap-6 p-6">
-        {/* Wallet connection status */}
-        {!isConnected ? (
-          <p className="text-sm">Please connect your wallet (top-right)</p>
-        ) : (
-          <span className="text-sm">
-            Connected: {shortenAddress(address as string, 4)}
-          </span>
-        )}
+      {/* <div className="flex flex-col gap-6 p-6"> */}
 
         {/* Stats */}
         <StatsDisplay
@@ -50,14 +42,22 @@ function App() {
           }}
         />
 
+        {/* Minimum Timelock Info */}
+        <MinTimeLockInfo
+          minLockDuration={minLockDuration.data?.toString()}
+          userUnlockTime={unlockTime.data?.toString()}
+          stakeTimestamp={stakeTimestamp.data?.toString()}
+          isLoading={minLockDuration.isLoading || unlockTime.isLoading || stakeTimestamp.isLoading}
+        />
+
         {/* Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Stake */}
           <StakeForm
-            onStake={(amount: string) => {
+            onStake={async (amount: string) => {
               try {
                 const parsed = BigInt(amount);
-                stake.write?.(parsed);
+                await stake.write?.(parsed);
               } catch {
                 alert("Invalid stake amount");
               }
@@ -66,10 +66,10 @@ function App() {
 
           {/* Withdraw */}
           <WithdrawForm
-            onWithdraw={(amount: string) => {
+            onWithdraw={async (amount: string) => {
               try {
                 const parsed = BigInt(amount);
-                withdraw.write?.(parsed);
+                await withdraw.write?.(parsed);
               } catch {
                 alert("Invalid withdraw amount");
               }
@@ -77,25 +77,29 @@ function App() {
           />
         </div>
 
-        {/* Extra Actions */}
-        <div className="flex gap-4">
-          <button
-            onClick={() => claimRewards.write?.()}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg"
-          >
-            Claim Rewards
-          </button>
+        {/* Quick Actions */}
+        <div className="bg-white rounded p-2 border border-slate-200">
+          <h3 className="text-sm font-heading font-bold text-slate-800 mb-2">Quick Actions</h3>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              onClick={async () => await claimRewards.write?.()}
+              className="flex-1 px-2 py-1.5 bg-green-600 hover:bg-green-700 text-white font-medium text-xs rounded transition-all duration-200"
+            >
+              Claim Rewards
+            </button>
 
-          <button
-            onClick={() => emergencyWithdraw.write?.()}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg"
-          >
-            Emergency Withdraw
-          </button>
+            <button
+              onClick={async () => await emergencyWithdraw.write?.()}
+              className="flex-1 px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white font-medium text-xs rounded transition-all duration-200"
+            >
+              Emergency Withdraw
+            </button>
+          </div>
         </div>
-      </div>
+      {/* </div> */}
     </Layout>
   );
 }
+
 
 export default App;

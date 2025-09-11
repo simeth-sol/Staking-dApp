@@ -1,9 +1,13 @@
-import { getDefaultConfig } from '@rainbow-me/rainbowkit';
-import { sepolia } from 'wagmi/chains';
+import "@rainbow-me/rainbowkit/styles.css";
+import { getDefaultConfig } from "@rainbow-me/rainbowkit";
+import { sepolia } from "wagmi/chains";
+import { http } from "wagmi";
 
 export const config = getDefaultConfig({
-  appName: 'Staking dApp',
-  projectId: 'cd3f68fbd507ae330ba29232540fa0df',
-  chains: [sepolia],
-  ssr: false,
+    appName: "Cohort Xiii Dao dApp",
+    projectId: import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID,
+    chains: [sepolia],
+    transports: {
+        [sepolia.id]: http(import.meta.env.VITE_RPC_URL),
+    },
 });
